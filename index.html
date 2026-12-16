@@ -86,7 +86,7 @@ fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
  const baseFr=d.fridge||[];
  let fr;
  try{fr=JSON.parse(localStorage.getItem("fridge-override")||"null")||structuredClone(baseFr)}catch(e){fr=structuredClone(baseFr)}
- let editing=false;
+ let editing=true;
  const saveFr=()=>{localStorage.setItem("fridge-override",JSON.stringify(fr));scheduleSync()};
  let syncTimer=null,syncing=false;
  const setSyncMsg=m=>{const el=document.getElementById("syncMsg");if(el)el.textContent=m};
@@ -115,8 +115,8 @@ fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
    return '<div class="row"><span class="name">'+esc(it.name)+(it.staple?'<span class="badge">定数'+it.target+esc(it.unit)+"</span>":"")+'</span><span class="amt'+(short?" short":"")+'">'+it.quantity+esc(it.unit)+(short?"（あと"+(it.target-it.quantity)+"）":"")+"</span>"+controls+"</div>";
   }).join("")+"</div>":"";
   document.getElementById("fridge").innerHTML=
-   '<div class="editbar"><button id="editToggle" class="'+(editing?"on":"")+'">'+(editing?"編集を終わる":"在庫を編集")+'</button><button id="copyFr">在庫をコピーしてうみに送る</button><button id="resetFr">元の在庫に戻す</button><button id="tokenBtn">自動送信の鍵を設定</button></div><p class="note" id="syncMsg"></p>'+
-   (editing?'<p class="note">変更はこの端末に保存されます。うみにも伝えたいときは「在庫をコピーしてうみに送る」を押して、チャットに貼ってください。</p>':"")+
+   '<div class="editbar"><button id="copyFr">在庫をコピーしてうみに送る</button><button id="resetFr">元の在庫に戻す</button><button id="tokenBtn">自動送信の鍵を設定</button></div><p class="note" id="syncMsg"></p>'+
+   (editing?'<p class="note">＋／−で数を変えられます。変更はこの端末に保存され、自動送信の鍵を設定していればうみにも送られます。</p>':"")+
    group("定数（常備）",fr.filter(x=>x.staple))+
    group("冷蔵庫",fr.filter(x=>!x.staple&&x.storage!=="freezer"))+
    group("冷凍庫",fr.filter(x=>!x.staple&&x.storage==="freezer"))+
@@ -128,7 +128,6 @@ fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
    if(v.trim()===""||v.startsWith("設定済み")){if(v.trim()==="")localStorage.removeItem("gh-token");return}
    localStorage.setItem("gh-token",v.trim());setSyncMsg("鍵を設定しました。次に在庫を変えると自動で送信します。");scheduleSync();
   };
-  document.getElementById("editToggle").onclick=()=>{editing=!editing;renderFr()};
   document.getElementById("resetFr").onclick=()=>{if(confirm("編集した在庫を消して、元の在庫に戻しますか？")){localStorage.removeItem("fridge-override");fr=structuredClone(baseFr);renderFr()}};
   document.getElementById("copyFr").onclick=async()=>{
    const text="冷蔵庫の在庫です。\n"+fr.map(it=>"- "+it.name+" "+it.quantity+it.unit+(it.storage==="freezer"?"（冷凍）":"")).join("\n");
