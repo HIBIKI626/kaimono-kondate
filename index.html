@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>お買い物と献立</title>
+<style>
+:root{--bg:#fff8f0;--card:#fff;--ink:#3d2c29;--muted:#8a736c;--accent:#8c3b4a;--accent2:#d98e4a;--line:#f0ded2}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.55}
+header{padding:20px 18px 8px}h1{font-size:24px;margin:0}header p{color:var(--muted);margin:4px 0 0;font-size:14px}
+nav{display:flex;gap:8px;padding:12px 18px;position:sticky;top:0;background:var(--bg);z-index:2}
+nav button{flex:1;padding:11px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:16px;color:var(--ink)}
+nav button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+main{padding:4px 18px 40px;max-width:640px;margin:auto}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
+h2{font-size:17px;margin:18px 0 4px;color:var(--accent)}
+.row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row input{width:26px;height:26px;accent-color:var(--accent);flex:none}
+.row .name{flex:1}.row.done .name{color:var(--muted);text-decoration:line-through}
+.amt{color:var(--muted);font-size:15px}
+.badge{display:inline-block;background:#fbe9dd;color:#9a5a22;border-radius:999px;padding:1px 9px;font-size:13px;margin-left:6px}
+.short{color:var(--accent);font-weight:700}
+.meal .date{color:var(--muted);font-size:14px}.meal .dish{font-size:18px;font-weight:700}
+.empty{color:var(--muted);padding:18px 4px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:0 18px 30px}
+</style>
+</head>
+<body>
+<header><h1>お買い物と献立</h1><p id="updated"></p></header>
+<nav>
+<button data-tab="shopping" class="on">買い物</button>
+<button data-tab="meals">献立</button>
+<button data-tab="fridge">冷蔵庫</button>
+</nav>
+<main>
+<section id="shopping" class="on"></section>
+<section id="meals"></section>
+<section id="fridge"></section>
+</main>
+<footer>冷蔵庫の在庫をうみに伝えると、献立と買い物リストを更新します。</footer>
+<script>
+const ORDER=["野菜","肉","魚介","卵","乳製品","大豆製品","果物","冷凍食品","乾物・麺","調味料・粉もの","レトルト・常備","その他"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll("section").forEach(x=>x.classList.toggle("on",x.id===b.dataset.tab));
+});
+fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
+ document.getElementById("updated").textContent="更新："+d.updated;
+ // shopping
+ const key="checked-"+d.updated;
+ let checked={}; try{checked=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+ const items=[...(d.shopping||[])].sort((a,b)=>ORDER.indexOf(a.category)-ORDER.indexOf(b.category));
+ const shop=document.getElementById("shopping");
+ if(!items.length){shop.innerHTML='<div class="empty">買い物リストは空です。</div>'}
+ else{
+  let html="",cat=null;
+  items.forEach((it,i)=>{
+   if(it.category!==cat){if(cat!==null)html+="</div>";cat=it.category;html+="<h2>"+esc(cat)+'</h2><div class="card">'}
+   const id=it.name+"|"+(it.amount||"");
+   html+='<label class="row'+(checked[id]?" done":"")+'"><input type="checkbox" data-id="'+esc(id)+'"'+(checked[id]?" checked":"")+'><span class="name">'+esc(it.name)+'</span><span class="amt">'+esc(it.amount||"")+"</span></label>";
+  });
+  shop.innerHTML=html+"</div>";
+  shop.querySelectorAll("input").forEach(c=>c.onchange=()=>{
+   checked[c.dataset.id]=c.checked;localStorage.setItem(key,JSON.stringify(checked));
+   c.closest(".row").classList.toggle("done",c.checked);
+  });
+ }
+ // meals
+ const meals=[...(d.meals||[])].sort((a,b)=>a.date.localeCompare(b.date));
+ document.getElementById("meals").innerHTML=meals.length?meals.map(m=>{
+  const dt=new Date(m.date+"T00:00:00");
+  const label=(dt.getMonth()+1)+"/"+dt.getDate()+"（"+"日月火水木金土"[dt.getDay()]+"）";
+  return '<div class="card meal"><div class="date">'+label+(m.servings?"・"+m.servings+"人分":"")+'</div><div class="dish">'+esc(m.dish)+"</div>"+(m.memo?'<div class="amt">'+esc(m.memo)+"</div>":"")+"</div>";
+ }).join(""):'<div class="empty">献立はまだありません。</div>';
+ // fridge
+ const fr=d.fridge||[];
+ const group=(title,list)=>list.length?"<h2>"+title+'</h2><div class="card">'+list.map(it=>{
+   const short=it.staple&&it.target!=null&&it.quantity<it.target;
+   return '<div class="row"><span class="name">'+esc(it.name)+(it.staple?'<span class="badge">定数'+it.target+esc(it.unit)+"</span>":"")+'</span><span class="amt'+(short?" short":"")+'">'+it.quantity+esc(it.unit)+(short?"（あと"+(it.target-it.quantity)+"）":"")+"</span></div>";
+  }).join("")+"</div>":"";
+ document.getElementById("fridge").innerHTML=
+  group("定数（常備）",fr.filter(x=>x.staple))+
+  group("冷蔵庫",fr.filter(x=>!x.staple&&x.storage!=="freezer"))+
+  group("冷凍庫",fr.filter(x=>!x.staple&&x.storage==="freezer"));
+}).catch(()=>{document.querySelector("main").innerHTML='<div class="empty">読み込みに失敗しました。少し待って再読み込みしてください。</div>'});
+</script>
+</body>
+</html>

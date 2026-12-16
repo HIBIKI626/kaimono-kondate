@@ -1,0 +1,50 @@
+{
+  "updated": "2026-12-17",
+  "shopping": [
+    {"name": "セザンヌ 耐久カールマスカラ", "amount": "1個", "category": "その他"}
+  ],
+  "meals": [
+    {"date": "2026-12-14", "dish": "カレー（2日目）", "memo": "前日のカレーの残り", "servings": 3},
+    {"date": "2026-12-15", "dish": "鮭の塩焼きと豆腐の味噌汁", "memo": "冷凍鮭の在庫減らし", "servings": 2}
+  ],
+  "fridge": [
+    {"name":"納豆","quantity":6,"unit":"パック","storage":"fridge","staple":true,"target":14},
+    {"name":"ロッピーチーズ","quantity":12,"unit":"個","storage":"fridge","staple":true,"target":7},
+    {"name":"ヨーグルト","quantity":2,"unit":"個","storage":"fridge","staple":true,"target":2},
+    {"name":"豆腐（中）","quantity":3,"unit":"個","storage":"fridge","staple":true,"target":7},
+    {"name":"豆乳","quantity":2,"unit":"本","storage":"fridge","staple":true,"target":1},
+    {"name":"卵","quantity":10,"unit":"個","storage":"fridge","staple":true,"target":10},
+    {"name":"ナッツ","quantity":1,"unit":"袋","storage":"fridge","staple":true,"target":1},
+    {"name":"ミニトマト","quantity":1,"unit":"パック","storage":"fridge"},
+    {"name":"冷凍うどん","quantity":1,"unit":"袋","storage":"freezer"},
+    {"name":"無塩鮭切り身","quantity":2000,"unit":"g","storage":"freezer"},
+    {"name":"冷凍コーン","quantity":1,"unit":"袋","storage":"freezer"},
+    {"name":"冷凍ブロッコリー","quantity":1,"unit":"袋","storage":"freezer"},
+    {"name":"カフェオレ","quantity":2,"unit":"本","storage":"fridge"},
+    {"name":"柿","quantity":2,"unit":"個","storage":"fridge"},
+    {"name":"にんじん","quantity":1,"unit":"本","storage":"fridge"},
+    {"name":"冷凍唐揚げ","quantity":1,"unit":"袋","storage":"freezer"},
+    {"name":"肉まん","quantity":1,"unit":"個","storage":"fridge"},
+    {"name":"冷凍春巻き","quantity":1,"unit":"袋","storage":"freezer"},
+    {"name":"塩さば","quantity":1,"unit":"パック","storage":"freezer"},
+    {"name":"インスタントラーメン","quantity":6,"unit":"個","storage":"fridge"},
+    {"name":"りんご","quantity":1,"unit":"個","storage":"fridge"},
+    {"name":"唐揚げの粉","quantity":1,"unit":"袋","storage":"fridge"},
+    {"name":"トマトジュース","quantity":1,"unit":"本","storage":"fridge"},
+    {"name":"うなぎの蒲焼","quantity":1,"unit":"個","storage":"fridge"},
+    {"name":"ナポリタンのタレ","quantity":1,"unit":"個","storage":"fridge"},
+    {"name":"パスタ","quantity":1,"unit":"袋","storage":"fridge"},
+    {"name":"玉ねぎ","quantity":1,"unit":"個","storage":"fridge"},
+    {"name":"カレールー","quantity":1,"unit":"箱","storage":"fridge"},
+    {"name":"じゃがいも","quantity":4,"unit":"個","storage":"fridge"},
+    {"name":"液体味噌","quantity":1,"unit":"本","storage":"fridge"},
+    {"name":"ベーコン","quantity":3,"unit":"パック","storage":"fridge"},
+    {"name":"もやし","quantity":1,"unit":"袋","storage":"fridge"},
+    {"name":"乾燥わかめ","quantity":1,"unit":"袋","storage":"fridge"},
+    {"name":"キャベツ","quantity":0.25,"unit":"個","storage":"fridge"},
+    {"name":"えのき","quantity":1,"unit":"袋","storage":"fridge"},
+    {"name":"みかん","quantity":1,"unit":"袋","storage":"fridge"},
+    {"name":"豚こま","quantity":0.5,"unit":"パック","storage":"fridge"},
+    {"name":"バナナ","quantity":1,"unit":"袋","storage":"fridge"}
+  ]
+}
