@@ -34,7 +34,7 @@ footer{color:var(--muted);font-size:13px;text-align:center;padding:0 18px 30px}
 </style>
 </head>
 <body>
-<header><h1>お買い物と献立</h1><p id="updated"></p></header>
+<header style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><h1>お買い物と献立</h1><p id="updated"></p></div><button id="reloadBtn" style="padding:10px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:15px;color:var(--ink)">↻ 更新</button></header>
 <nav>
 <button data-tab="shopping" class="on">買い物</button>
 <button data-tab="meals">献立</button>
@@ -53,6 +53,7 @@ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
  document.querySelectorAll("section").forEach(x=>x.classList.toggle("on",x.id===b.dataset.tab));
 });
+document.getElementById("reloadBtn").onclick=()=>location.reload();
 fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
  document.getElementById("updated").textContent="更新："+d.updated;
  // shopping
