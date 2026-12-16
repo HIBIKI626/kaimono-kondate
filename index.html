@@ -86,7 +86,26 @@ fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
  let fr;
  try{fr=JSON.parse(localStorage.getItem("fridge-override")||"null")||structuredClone(baseFr)}catch(e){fr=structuredClone(baseFr)}
  let editing=false;
- const saveFr=()=>localStorage.setItem("fridge-override",JSON.stringify(fr));
+ const saveFr=()=>{localStorage.setItem("fridge-override",JSON.stringify(fr));scheduleSync()};
+ let syncTimer=null,syncing=false;
+ const setSyncMsg=m=>{const el=document.getElementById("syncMsg");if(el)el.textContent=m};
+ const scheduleSync=()=>{if(!localStorage.getItem("gh-token"))return;clearTimeout(syncTimer);setSyncMsg("自動送信の準備中…");syncTimer=setTimeout(syncToGitHub,1500)};
+ const syncToGitHub=async()=>{
+  const token=localStorage.getItem("gh-token");if(!token||syncing)return;syncing=true;setSyncMsg("うみに送信中…");
+  try{
+   const api="https://api.github.com/repos/HIBIKI626/kaimono-kondate/contents/data.json";
+   const head={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json"};
+   const cur=await (await fetch(api+"?ref=main",{headers:head})).json();
+   if(!cur.sha)throw new Error("read");
+   const data=JSON.parse(decodeURIComponent(escape(atob(cur.content.replace(/\n/g,"")))));
+   data.fridge=fr;data.updated=new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Tokyo"});
+   const body={message:"冷蔵庫の在庫を更新",branch:"main",sha:cur.sha,content:btoa(unescape(encodeURIComponent(JSON.stringify(data,null,2))))};
+   const res=await fetch(api,{method:"PUT",headers:{...head,"Content-Type":"application/json"},body:JSON.stringify(body)});
+   if(!res.ok)throw new Error("write "+res.status);
+   setSyncMsg("うみに送信しました（"+new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})+"）");
+  }catch(e){setSyncMsg("自動送信に失敗しました。鍵の期限や権限を確認してください。")}
+  syncing=false;
+ };
  const renderFr=()=>{
   const group=(title,list)=>list.length?"<h2>"+title+'</h2><div class="card">'+list.map(it=>{
    const i=fr.indexOf(it);
@@ -95,12 +114,19 @@ fetch("data.json?"+Date.now()).then(r=>r.json()).then(d=>{
    return '<div class="row"><span class="name">'+esc(it.name)+(it.staple?'<span class="badge">定数'+it.target+esc(it.unit)+"</span>":"")+'</span><span class="amt'+(short?" short":"")+'">'+it.quantity+esc(it.unit)+(short?"（あと"+(it.target-it.quantity)+"）":"")+"</span>"+controls+"</div>";
   }).join("")+"</div>":"";
   document.getElementById("fridge").innerHTML=
-   '<div class="editbar"><button id="editToggle" class="'+(editing?"on":"")+'">'+(editing?"編集を終わる":"在庫を編集")+'</button><button id="copyFr">在庫をコピーしてうみに送る</button><button id="resetFr">元の在庫に戻す</button></div>'+
+   '<div class="editbar"><button id="editToggle" class="'+(editing?"on":"")+'">'+(editing?"編集を終わる":"在庫を編集")+'</button><button id="copyFr">在庫をコピーしてうみに送る</button><button id="resetFr">元の在庫に戻す</button><button id="tokenBtn">自動送信の鍵を設定</button></div><p class="note" id="syncMsg"></p>'+
    (editing?'<p class="note">変更はこの端末に保存されます。うみにも伝えたいときは「在庫をコピーしてうみに送る」を押して、チャットに貼ってください。</p>':"")+
    group("定数（常備）",fr.filter(x=>x.staple))+
    group("冷蔵庫",fr.filter(x=>!x.staple&&x.storage!=="freezer"))+
    group("冷凍庫",fr.filter(x=>!x.staple&&x.storage==="freezer"))+
    (editing?'<h2>食材を追加</h2><div class="card addform"><input id="addName" placeholder="名前（例：キャベツ）"><input id="addQty" type="number" step="0.25" min="0" value="1"><input id="addUnit" placeholder="単位（例：個・袋・パック）" value="個"><select id="addStorage"><option value="fridge">冷蔵庫</option><option value="freezer">冷凍庫</option></select><button id="addBtn">追加する</button></div>':"");
+  document.getElementById("tokenBtn").onclick=()=>{
+   const cur=localStorage.getItem("gh-token");
+   const v=prompt("自動送信の鍵（GitHubのトークン）を貼ってください。空にしてOKを押すと削除します。",cur?"設定済みです。変える場合だけ新しい鍵を貼ってください。":"");
+   if(v===null)return;
+   if(v.trim()===""||v.startsWith("設定済み")){if(v.trim()==="")localStorage.removeItem("gh-token");return}
+   localStorage.setItem("gh-token",v.trim());setSyncMsg("鍵を設定しました。次に在庫を変えると自動で送信します。");scheduleSync();
+  };
   document.getElementById("editToggle").onclick=()=>{editing=!editing;renderFr()};
   document.getElementById("resetFr").onclick=()=>{if(confirm("編集した在庫を消して、元の在庫に戻しますか？")){localStorage.removeItem("fridge-override");fr=structuredClone(baseFr);renderFr()}};
   document.getElementById("copyFr").onclick=async()=>{
